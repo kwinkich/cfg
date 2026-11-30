@@ -1,0 +1,18 @@
+keybind = performable:ctrl+c=copy_to_clipboard
+
+# [ Tabs ]
+keybind = cmd+t>KeyN=new_tab
+keybind = cmd+t>BracketRight=next_tab
+keybind = cmd+t>BracketLeft=previous_tab
+keybind = cmd+t>KeyP=last_tab
+keybind = cmd+t>KeyT=prompt_tab_title
+
+# [ Split ]
+keybind = cmd+s>KeyR=new_split:right
+keybind = cmd+s>KeyD=new_split:down
+keybind = cmd+s>KeyL=new_split:left
+keybind = cmd+s>KeyU=new_split:up
+keybind = cmd+s>KeyA=new_split:auto
+keybind = cmd+s>BracketRight=goto_split:next
+keybind = cmd+s>BracketLeft=goto_split:previous
+keybind = cmd+s>KeyX=close_surface

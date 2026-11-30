@@ -1,0 +1,70 @@
+# Пути к шейдерам отсчитываются от папки этого файла.
+# Ghostty применяет все активные строки custom-shader сверху вниз.
+# Чтобы сменить шейдер, закомментируйте текущую строку и раскомментируйте нужную.
+
+# Продолжать анимацию, даже когда окно не в фокусе.
+custom-shader-animation = always
+
+# [ Курсор ]
+
+# Плавный шлейф в стиле Neovide
+# custom-shader = cursor/cursor_warp.glsl
+
+# Хвост кометы (как в Kitty)
+custom-shader = cursor/cursor_tail.glsl
+
+# Волна при смене режима
+# custom-shader = cursor/ripple_cursor.glsl
+
+# [ Фон — выберите один ]
+
+# Звёздное небо
+# custom-shader = backgrounds/starfield.glsl
+
+# Вращающаяся галактика (тяжелее для GPU)
+# custom-shader = backgrounds/galaxy.glsl
+
+# Падающий снег
+# custom-shader = backgrounds/just-snow.glsl
+
+# Подводные блики
+# custom-shader = backgrounds/underwater.glsl
+
+# Мерцающие звёзды
+custom-shader = backgrounds/just-stars.glsl
+
+# Полёт сквозь космос (с прыжками)
+# custom-shader = backgrounds/hyperspace.glsl
+
+# Плавный градиент
+# custom-shader = backgrounds/gradient-background.glsl
+
+# [ CRT и свечение ]
+
+# Лёгкие скан-линии
+# custom-shader = backgrounds/bettercrt.glsl
+
+# Матрица (цифровой дождь по краям)
+# custom-shader = backgrounds/matrix-hallway.glsl
+
+# Свечение текста (как на старом мониторе)
+# custom-shader = backgrounds/bloom.glsl
+
+# [ Цветные CRT ]
+
+# Янтарный CRT
+# custom-shader = backgrounds/amber-crt.glsl
+
+# Зелёный CRT
+# custom-shader = backgrounds/green-crt.glsl
+
+# Синий CRT
+# custom-shader = backgrounds/blue-crt.glsl
+
+# [ VHS и ретро ]
+
+# Эффект старой кассеты (шум, полосы)
+# custom-shader = effects/vhs.glsl
+
+# Лёгкий ретро-терминал (скан-линии)
+custom-shader = effects/retro-terminal.glsl

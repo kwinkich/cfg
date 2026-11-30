@@ -1,0 +1,18 @@
+command = /bin/zsh
+
+cursor-style = bar
+
+# [ Key bind ]
+config-file = ?key-bind/config.keybind.ghostty
+
+# [ Theme ]
+config-file = ?theme/config.theme.ghostty
+
+# [ UI ]
+config-file = ?ui/config.ui.ghostty
+
+# [ Notify ]
+config-file = ?notify/config.notify.ghostty
+
+# [ Shaders ]
+config-file = ?shaders/config.shaders.ghostty

@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Install a shader from a public GitHub repository into Ghostty."""
+
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+from urllib.parse import quote, unquote, urlsplit
+
+
+def github_source(link):
+    url = urlsplit(link)
+    parts = unquote(url.path).strip("/").split("/")
+    if (
+        url.scheme != "https"
+        or url.netloc.lower() != "github.com"
+        or len(parts) < 2
+        or any(not re.fullmatch(r"[A-Za-z0-9_.-]+", part) for part in parts[:2])
+        or any(part in {"", ".", ".."} for part in parts)
+        or any(ord(char) < 32 or ord(char) == 127 for part in parts for char in part)
+    ):
+        raise ValueError("Нужна HTTPS-ссылка на репозиторий GitHub или его .glsl-файл.")
+
+    owner, repo = (part.lower() for part in parts[:2])
+    repo = repo.removesuffix(".git")
+    if repo in {"", ".", ".."}:
+        raise ValueError("Некорректное имя репозитория.")
+    if len(parts) == 2:
+        return owner, repo, []
+    if len(parts) >= 5 and parts[2] == "blob" and parts[-1].lower().endswith(".glsl"):
+        return owner, repo, parts[3:]
+    raise ValueError("Используй ссылку на репозиторий или GitHub-ссылку вида /blob/…/*.glsl.")
+
+
+def git(directory, *args):
+    result = subprocess.run(
+        ["git", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
+         "-C", directory, *args],
+        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        capture_output=True,
+        timeout=120,
+    )
+    if result.returncode:
+        raise ValueError(result.stderr.decode(errors="replace").strip() or "Ошибка Git.")
+    return result.stdout
+
+
+def resolve_blob(directory, remote, locator):
+    if re.fullmatch(r"[0-9a-fA-F]{40}", locator[0]):
+        return locator[0], "/".join(locator[1:])
+
+    # A GitHub branch or tag can itself contain slashes.
+    prefixes = ["/".join(locator[:end]) for end in range(1, len(locator))]
+    refs = {
+        ref: commit
+        for commit, ref in (
+            line.split("\t", 1)
+            for line in git(directory, "ls-remote", "--refs", "--", remote, *prefixes).decode().splitlines()
+        )
+    }
+    for prefix in reversed(prefixes):
+        for ref in (prefix, f"refs/heads/{prefix}", f"refs/tags/{prefix}"):
+            if ref in refs:
+                return ref, "/".join(locator[len(prefix.split("/")):])
+    raise ValueError("Не удалось найти ветку или тег из ссылки.")
+
+
+def download_shader(owner, repo, locator):
+    remote = f"https://github.com/{owner}/{repo}.git"
+    with tempfile.TemporaryDirectory(prefix="g-shaders-") as directory:
+        if locator:
+            ref, selected = resolve_blob(directory, remote, locator)
+            git(directory, "init", "--quiet")
+            git(directory, "fetch", "--quiet", "--depth=1", "--", remote, ref)
+            revision = "FETCH_HEAD"
+        else:
+            git(directory, "clone", "--quiet", "--depth=1", "--no-checkout", "--", remote, ".")
+            revision = "HEAD"
+            selected = None
+
+        shaders = {}
+        for entry in git(directory, "ls-tree", "-rz", revision).split(b"\0"):
+            if not entry:
+                continue
+            metadata, raw_path = entry.split(b"\t", 1)
+            mode, _, object_id = metadata.split()
+            path = raw_path.decode(errors="surrogateescape")
+            if mode not in {b"100644", b"100755"} or not path.lower().endswith(".glsl"):
+                continue
+            if any(part in {"", ".", ".."} for part in path.split("/")):
+                continue
+            if selected is not None and path != selected:
+                continue
+            source = git(directory, "cat-file", "blob", object_id.decode())
+            if re.search(rb"\bvoid\s+mainImage\s*\(", source):
+                shaders[path] = source
+
+        if not shaders:
+            raise ValueError("Не найден .glsl-шейдер с функцией mainImage для Ghostty.")
+        if len(shaders) > 1:
+            commit = git(directory, "rev-parse", revision).decode().strip()
+            links = "\n".join(
+                f"  https://github.com/{owner}/{repo}/blob/{commit}/{quote(path, errors='surrogateescape')}"
+                for path in sorted(shaders)
+            )
+            raise ValueError(f"В репозитории несколько шейдеров. Передай ссылку на нужный:\n{links}")
+        return next(iter(shaders.items()))
+
+
+def atomic_write(path, data, mode):
+    temporary = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    staged = Path(temporary.name)
+    try:
+        with temporary:
+            temporary.write(data)
+            os.fchmod(temporary.fileno(), mode)
+        staged.replace(path)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
+def install(config, relative_path, shader):
+    # Lock the directory so the lock stays valid across atomic config replacements.
+    directory = os.open(config.parent, os.O_RDONLY)
+    try:
+        fcntl.flock(directory, fcntl.LOCK_EX)
+        original = config.read_bytes()
+        setting = f"custom-shader = {relative_path}".encode()
+        lines = original.splitlines(keepends=True)
+        if not any(line.strip() == setting for line in lines):
+            for index, line in enumerate(lines):
+                if line.lstrip().startswith(b"#") and line.lstrip()[1:].strip() == setting:
+                    lines[index] = setting + b"\n"
+                    break
+            else:
+                separator = b"\n" if original and not original.endswith(b"\n") else b""
+                lines.append(separator + setting + b"\n")
+
+        destination = config.parent / relative_path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if not destination.is_file() or destination.read_bytes() != shader:
+            atomic_write(destination, shader, 0o644)
+        updated = b"".join(lines)
+        if updated != original:
+            atomic_write(config, updated, stat.S_IMODE(config.stat().st_mode))
+    finally:
+        os.close(directory)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Установить и включить шейдер Ghostty с GitHub.")
+    parser.add_argument("link", help="HTTPS-ссылка на репозиторий или конкретный .glsl-файл")
+    args = parser.parse_args()
+
+    try:
+        owner, repo, locator = github_source(args.link)
+        config = (
+            Path.home() / "Library/Application Support/com.mitchellh.ghostty"
+            / "shaders/config.shaders.ghostty"
+        ).resolve(strict=True)
+        path, shader = download_shader(owner, repo, locator)
+        relative_path = f"github/{owner}/{repo}/{quote(path, errors='surrogateescape')}"
+        install(config, relative_path, shader)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        print(f"g-shaders: {error}", file=sys.stderr)
+        return 1
+
+    print(f"Шейдер включён: {relative_path}")
+    print("Перезапусти Ghostty или выбери Ghostty → Reload Configuration.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

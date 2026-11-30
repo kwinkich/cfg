@@ -1,0 +1,3 @@
+[nodejs]
+detect_files = ['package.json', '.node-version']
+detect_extensions = ['js', 'ts']

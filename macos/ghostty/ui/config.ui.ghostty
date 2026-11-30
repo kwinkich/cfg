@@ -1,0 +1,20 @@
+confirm-close-surface = false
+
+# [ Background ]
+background-opacity = 0.7
+background-blur = true
+
+# [ FF ]
+font-family = JetBrainsMono NFP
+
+# [ Padding ]
+window-padding-x = 10
+# window-padding-y = 10
+
+# [ Split ]
+unfocused-split-opacity = 0.5
+unfocused-split-fill = 1d262e
+
+# [ System UI ]
+macos-titlebar-style = tabs
+macos-window-buttons = hidden
