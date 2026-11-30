@@ -4,6 +4,8 @@ English · [Русский](README.ru.md)
 
 A macOS terminal setup with Ghostty, the **CRT Afterglow** theme, animated GLSL shaders, and keyboard-driven tabs and splits. The zsh profile includes Starship, zoxide, and commands for changing themes and installing shaders from GitHub.
 
+![Ghostty preview with a starfield background and zsh command shortcuts](docs/demo.png)
+
 ## Install
 
 1. Install [Homebrew](https://brew.sh/) and follow its `brew shellenv` instructions. Install Ghostty and the font:
