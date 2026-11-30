@@ -1,30 +1,36 @@
-# Ghostty + zsh на macOS
+# Ghostty + zsh dotfiles for macOS
 
-Конфигурация терминала: Ghostty с темой **CRT Afterglow**, шейдерами и клавиатурным управлением вкладками и сплитами; zsh со Starship, быстрым переходом по папкам и командами для смены темы и установки шейдеров.
+English · [Русский](README.ru.md)
 
-## Установка с нуля
+A macOS terminal setup with Ghostty, the **CRT Afterglow** theme, animated GLSL shaders, and keyboard-driven tabs and splits. The zsh profile includes Starship, zoxide, and commands for changing themes and installing shaders from GitHub.
 
-1. Установи [Homebrew](https://brew.sh/) и выполни шаг `brew shellenv`, который подскажет его установщик. Нужен доступ к этому приватному репозиторию: настрой [SSH-ключ для GitHub](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) или установи `gh` через `brew install gh` и выполни `gh auth login`.
-2. Установи Ghostty, шрифт и утилиты:
+## Install
+
+1. Install [Homebrew](https://brew.sh/) and follow its `brew shellenv` instructions. Install Ghostty and the font:
 
    ```sh
    brew install --cask ghostty font-jetbrains-mono-nerd-font
+   ```
+
+2. Install the shell tools you want. This command enables all features:
+
+   ```sh
    brew install git python starship zoxide zsh-autosuggestions fzf eza bat ripgrep yazi fastfetch neovim
    ```
 
-   Для базового профиля достаточно Ghostty и системного `/bin/zsh`. Git и Python 3 нужны для `g-shaders`; `fzf` — для `gtheme`. Остальные утилиты подключают соответствующие возможности из таблицы ниже.
+   The base profile works with Ghostty and macOS's built-in zsh. `g-shaders` needs Git and Python 3.9+, and `gtheme` needs `fzf`. Other integrations activate when their tools are installed.
 
-3. Скачай и установи конфиги:
+3. Clone and run the installer. No GitHub account or SSH key is required:
 
    ```sh
-   git clone git@github.com:kwinkich/cfg.git  # или: gh repo clone kwinkich/cfg
+   git clone https://github.com/kwinkich/cfg.git
    cd cfg
    ./macos/install.sh
    ```
 
-   Установщик кладёт Ghostty в `~/Library/Application Support/com.mitchellh.ghostty/`, файлы zsh — в домашний каталог, Starship — в `~/.config/starship.toml`, а `g-shaders` — в `~/.local/bin/`. Если нужно заменить существующий файл с отличиями, установщик сначала сохраняет его в `~/.local/state/cfg-backups/macos.*` и печатает точный путь. Каталоги не заменяются целиком.
+   The installer copies files into `~/Library/Application Support/com.mitchellh.ghostty/`, `~/.zshenv`, `~/.zprofile`, `~/.zshrc`, `~/.config/starship.toml`, and `~/.local/bin/g-shaders`. It backs up changed files before replacing them and prints the backup location. It does not replace entire directories.
 
-4. Открой новое окно Ghostty. Если приложение уже запущено, сначала нажми **Cmd+Shift+,** или выбери **Ghostty → Reload Configuration**. В новом окне проверь:
+4. Open a new Ghostty window. If Ghostty is already running, choose **Ghostty → Reload Configuration** (`Cmd+Shift+,`) first. Verify the setup in the new shell:
 
    ```sh
    ghostty +version
@@ -33,91 +39,93 @@
    g-shaders --help
    ```
 
-   Если у тебя уже есть другой конфиг в `$XDG_CONFIG_HOME/ghostty/` (обычно `~/.config/ghostty/`), проверь, какие настройки реально загружены, с помощью `ghostty +show-config`. Этот комплект использует стандартный для macOS каталог `Library/Application Support`.
+   If you also have a config under `$XDG_CONFIG_HOME/ghostty/` (usually `~/.config/ghostty/`), run `ghostty +show-config` to check the effective settings.
 
-## Первичная настройка
+## First-run customization
 
-Ниже пути указаны относительно `~/Library/Application Support/com.mitchellh.ghostty/`.
+Paths below are relative to `~/Library/Application Support/com.mitchellh.ghostty/`.
 
-| Файл | Что настраивает |
+| File | What it controls |
 | --- | --- |
-| `config.ghostty` | Запускает `/bin/zsh`, задаёт курсор-полоску и подключает остальные файлы. |
-| `theme/config.theme.ghostty` | Активная тема, по умолчанию `CRT Afterglow`. Запусти `gtheme`, выбери тему в `fzf` и перезагрузи конфиг Ghostty. |
-| `ui/config.ui.ghostty` | `JetBrainsMono NFP`, прозрачность фона 70% и размытие, отступы, приглушение неактивных сплитов, вкладки в заголовке macOS. Системные кнопки окна скрыты; подтверждение закрытия панели выключено. |
-| `notify/config.notify.ghostty` | Уведомление о завершении команды длительностью от 30 секунд, когда терминал не в фокусе. Звуковой сигнал выключен; для баннеров разреши уведомления Ghostty в настройках macOS. |
-| `shaders/config.shaders.ghostty` | Шейдеры в порядке применения: хвост курсора → мерцающие звёзды → ретро-сканлайны. Анимация продолжает работать вне фокуса. |
-| `key-bind/config.keybind.ghostty` | Пользовательские сочетания из следующего раздела. |
+| `config.ghostty` | Starts `/bin/zsh`, sets a bar cursor, and loads the other files. |
+| `theme/config.theme.ghostty` | The theme, initially **CRT Afterglow**. Run `gtheme` and reload Ghostty to change it. |
+| `ui/config.ui.ghostty` | `JetBrainsMono NFP`, translucent and blurred background, padding, dimmed inactive splits, hidden macOS window buttons, and no prompt when closing a surface. |
+| `notify/config.notify.ghostty` | Silent notifications for commands that run for at least 30 seconds while the terminal is unfocused; allow Ghostty notifications in macOS to get banners. |
+| `shaders/config.shaders.ghostty` | Active shader chain: cursor trail → twinkling stars → retro scanlines. |
+| `key-bind/config.keybind.ghostty` | All custom Ghostty shortcuts listed below. |
 
-Для менее активного фона закомментируй строку `custom-shader = backgrounds/just-stars.glsl`. Для остановки анимации вне фокуса поменяй `custom-shader-animation = always` на `true`. Чтобы отключить все эффекты, закомментируй активные строки `custom-shader`. После изменений нажми **Cmd+Shift+,**.
+Comment out the `backgrounds/just-stars.glsl` entry for a calmer background. Change `custom-shader-animation = always` to `true` to animate only while focused. To disable shaders entirely, comment out all active `custom-shader` lines. Reload Ghostty after editing.
 
-### Шейдеры с GitHub
+### Install shaders from GitHub
 
 ```sh
 g-shaders 'https://github.com/OWNER/REPO'
 g-shaders 'https://github.com/OWNER/REPO/blob/main/path/to/shader.glsl'
 ```
 
-Команда ищет `.glsl` с функцией `mainImage`. Если в публичном репозитории один подходящий файл, она скачает его в `shaders/github/OWNER/REPO/` и добавит активную строку в `shaders/config.shaders.ghostty`. Если файлов несколько, она выведет ссылки; запусти команду ещё раз с нужной. Повторная установка того же файла не дублирует запись. После установки перезагрузи конфигурацию или перезапусти Ghostty.
+For a public repository with one `.glsl` file that defines `mainImage`, `g-shaders` installs it under `shaders/github/OWNER/REPO/` and adds an active entry to `shaders/config.shaders.ghostty`. If there are several candidates, it prints their links so you can pass the one you want. Reinstalling the same file does not duplicate its entry.
 
-Ghostty применяет все активные `custom-shader` сверху вниз. Новый шейдер добавляется в конец цепочки. Если он должен заменить другой эффект, отключи старый, поставив `#` в начале его строки. Скачивание и проверка конфигурации сами по себе не гарантируют, что произвольный GLSL-файл отрисуется в Ghostty.
+Ghostty applies active shader entries from top to bottom. New entries go at the end; to replace an effect, comment out its old entry and reload Ghostty. A valid config does not guarantee that an arbitrary GLSL shader will render.
 
-## Сочетания клавиш
+## Keyboard shortcuts
 
-В последовательностях сначала нажми сочетание слева, отпусти клавиши и затем нажми клавишу справа. `[` и `]` обозначают физические клавиши квадратных скобок.
+For a sequence, press the first chord, release it, then press the second key. `[` and `]` refer to physical bracket keys.
 
-| Ghostty | Действие |
+| Shortcut | Action |
 | --- | --- |
-| `Ctrl+C` | Копирует выделение. Если выделения нет, комбинация передаётся терминалу — обычно это прерывание команды. |
-| `Cmd+T` → `N` | Новая вкладка. |
-| `Cmd+T` → `]` | Следующая вкладка. |
-| `Cmd+T` → `[` | Предыдущая вкладка. |
-| `Cmd+T` → `P` | Последняя вкладка в ряду. |
-| `Cmd+T` → `T` | Запросить новое название текущей вкладки. |
-| `Cmd+S` → `R` | Открыть сплит справа. |
-| `Cmd+S` → `D` | Открыть сплит снизу. |
-| `Cmd+S` → `L` | Открыть сплит слева. |
-| `Cmd+S` → `U` | Открыть сплит сверху. |
-| `Cmd+S` → `A` | Открыть сплит с автоматически выбранным направлением. |
-| `Cmd+S` → `]` | Фокус на следующем сплите в порядке создания. |
-| `Cmd+S` → `[` | Фокус на предыдущем сплите в порядке создания. |
-| `Cmd+S` → `X` | Закрыть текущую панель; если она одна — текущую вкладку или окно. |
-| `Cmd+Shift+,` | Перезагрузить конфигурацию (встроенное сочетание). |
+| `Ctrl+C` | Copy a selection; without one, pass the key to the terminal, typically to interrupt the command. |
+| `Cmd+T` → `N` | Open a new tab. |
+| `Cmd+T` → `]` | Next tab. |
+| `Cmd+T` → `[` | Previous tab. |
+| `Cmd+T` → `P` | Last tab in the tab bar. |
+| `Cmd+T` → `T` | Rename the current tab. |
+| `Cmd+S` → `R` | Split right. |
+| `Cmd+S` → `D` | Split down. |
+| `Cmd+S` → `L` | Split left. |
+| `Cmd+S` → `U` | Split up. |
+| `Cmd+S` → `A` | Split in an automatically selected direction. |
+| `Cmd+S` → `]` | Next split in creation order. |
+| `Cmd+S` → `[` | Previous split in creation order. |
+| `Cmd+S` → `X` | Close the current surface: split, tab, or window. |
+| `Cmd+Shift+,` | Reload configuration (Ghostty default). |
 
-`Cmd+T` и `Cmd+S` в этом профиле — префиксы. Чтобы увидеть полный список действующих сочетаний, включая встроенные, выполни `ghostty +list-keybinds --plain`. Список заводских сочетаний отдельно: `ghostty +list-keybinds --default --plain`.
+`Cmd+T` and `Cmd+S` are sequence prefixes. Run `ghostty +list-keybinds --plain` for all effective shortcuts, including defaults. Run `ghostty +list-keybinds --default --plain` for the factory defaults.
 
-В zsh включён vi-режим: `Esc` переключает строку ввода в командный режим, `i` возвращает в режим вставки. Кастомный `Ctrl+F` в режиме вставки выполняет `vi-forward-word` — переход к началу следующего слова. Текущую привязку можно посмотреть через `bindkey '^f'`.
+zsh uses vi editing: `Esc` switches to command mode, `i` returns to insert mode, and the custom `Ctrl+F` binding runs `vi-forward-word` in insert mode.
 
-## Команды zsh
+## Shell commands
 
-| Команда | Что делает |
+| Command | Action |
 | --- | --- |
-| `gtheme` | Выбирает тему Ghostty через `fzf`. |
-| `g-shaders URL` | Скачивает и включает шейдер Ghostty из публичного GitHub-репозитория. |
-| `y [папка]` | Открывает Yazi; после выхода переводит текущий shell в последнюю папку Yazi. |
-| `hello` | Очищает экран, показывает Fastfetch, если установлен, и выводит подсказку по командам. |
-| `cd`, `z` | Переход по путям и запомненным каталогам через zoxide. Чтобы обратиться к встроенному `cd`, используй `builtin cd`. |
-| `..`, `...` | Подняться на один или два уровня. |
-| `cat`, `grep` | Алиасы для `bat --paging=never` и `rg`, если они установлены. Используй `command cat` и `command grep`, если нужны системные команды. |
-| `ls`, `ll`, `la`, `lt` | Варианты `eza`: общий список, подробный список со статусом Git, список со скрытыми файлами и дерево на два уровня. |
-| `update`, `cin`, `crem`, `clean` | Обновить Homebrew и пакеты, установить пакет, удалить пакет, очистить старые версии и кэш. |
-| `zed` | Открыть приложение Zed, если оно установлено. |
+| `gtheme` | Pick a Ghostty theme with `fzf`. |
+| `g-shaders URL` | Install and enable a Ghostty shader from a public GitHub repository. |
+| `y [directory]` | Open Yazi and change the shell's directory to the last folder visited in Yazi. |
+| `hello` | Clear the screen, show Fastfetch if installed, and display a shortcut summary. |
+| `cd`, `z` | Jump to paths and remembered directories with zoxide. Use `builtin cd` for native zsh behavior. |
+| `..`, `...` | Move up one or two directories. |
+| `cat`, `grep` | Alias to `bat --paging=never` and `rg` when present. Use `command cat` or `command grep` for the original commands. |
+| `ls`, `ll`, `la`, `lt` | `eza` listings: standard, detailed with Git status, including hidden files, and a two-level tree. |
+| `update`, `cin`, `crem`, `clean` | Update Homebrew and installed packages, install, uninstall, or clean up. |
+| `zed` | Open Zed if installed. |
 
-История общая для открытых сессий zsh, хранится локально в `~/.zsh_history` и не сохраняет команды, начатые с пробела. Starship подключается автоматически, когда установлен; его конфиг настраивает признаки Node.js-проектов. Если установлен Neovim, он становится `EDITOR` и `VISUAL`. Foundry и Volta подхватываются при наличии каталогов в `~`; nvm — через Homebrew или `~/.nvm/nvm.sh`; Miniconda — из `~/miniconda3`.
+History is shared between shells in `~/.zsh_history`; commands beginning with a space are ignored. Neovim becomes `EDITOR` and `VISUAL` when installed. Starship has a small Node.js detection override. Foundry, Volta, nvm, and Miniconda are picked up when installed in the locations described in [`macos/zsh/`](macos/zsh/).
 
-## Повторная установка и откат
+## Update and restore
 
-Перед обновлением через `git pull` и `./macos/install.sh` учти: установщик снова разложит версии файлов из репозитория. Локально выбранная тема и записи установленных шейдеров попадут в резервную копию, если соответствующие конфиги заменились. Сами файлы скачанных шейдеров останутся в `shaders/github/`. Чтобы вернуть свои настройки, перенеси изменённые строки из копии в новые файлы или восстанови нужный файл целиком:
+Run `git pull` and `./macos/install.sh` from the clone to update. Reinstallation copies the tracked config again and may reset a locally selected theme or shader list. Locally downloaded shader files under `shaders/github/` are preserved. Recover local settings by merging them from the printed backup path, or restore an individual file:
 
 ```sh
-backup="$HOME/.local/state/cfg-backups/macos.XXXXXXXX" # путь из вывода установщика
-cp -pP "$backup/.zshrc" "$HOME/.zshrc"                 # если .zshrc была в копии
+backup="$HOME/.local/state/cfg-backups/macos.XXXXXXXX" # use the printed path
+cp -pP "$backup/.zshrc" "$HOME/.zshrc"                 # if .zshrc was backed up
 ```
 
-Затем открой новый shell или перезагрузи Ghostty, в зависимости от изменённого файла.
+Open a new shell or reload Ghostty after restoring settings.
 
-## Что в репозитории
+## Project layout and contributions
 
-- [`macos/ghostty/`](macos/ghostty/) — конфиги и локальная коллекция GLSL, включая варианты фосфора в `shaders/effects/phosphors/`. Сведения об авторах и лицензиях сохранены в исходниках шейдеров.
-- [`macos/zsh/`](macos/zsh/) — конфиги zsh и Starship.
-- [`macos/bin/g-shaders`](macos/bin/g-shaders) — установщик шейдеров.
-- Старые конфиги Alacritty и zsh в корне оставлены для прежних установок. Установщик macOS использует только файлы из `macos/`.
+- [`macos/ghostty/`](macos/ghostty/) — Ghostty config and GLSL shaders. See [shader sources and license notices](macos/ghostty/shaders/THIRD_PARTY_NOTICES.md); licenses vary by shader.
+- [`macos/zsh/`](macos/zsh/) — zsh and Starship config.
+- [`macos/bin/g-shaders`](macos/bin/g-shaders) — shader installer.
+- The Alacritty and zsh files in the repository root are legacy configs and are not used by `macos/install.sh`.
+
+Bug reports and pull requests are welcome. For setup issues, include your macOS version, `ghostty +version`, and the step that failed in a [GitHub issue](https://github.com/kwinkich/cfg/issues).

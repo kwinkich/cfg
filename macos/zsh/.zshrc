@@ -67,7 +67,7 @@ alias zed='open -a "Zed"'
 # Pick a Ghostty theme.
 gtheme() {
     if ! (( $+commands[ghostty] && $+commands[fzf] )); then
-        print -u2 'gtheme: нужны ghostty и fzf'
+        print -u2 'gtheme: ghostty and fzf are required'
         return 1
     fi
 
@@ -78,13 +78,13 @@ gtheme() {
     theme_file="$HOME/Library/Application Support/com.mitchellh.ghostty/theme/config.theme.ghostty"
     printf 'theme = %s\n' "$theme" > "$theme_file" || return
     ghostty +validate-config || return
-    print -r -- "Тема: $theme. Нажми Cmd+Shift+, в Ghostty."
+    print -r -- "Theme: $theme. Press Cmd+Shift+, in Ghostty to reload."
 }
 
 # Open Yazi and follow its last directory.
 y() {
     if ! (( $+commands[yazi] )); then
-        print -u2 'y: установи yazi (brew install yazi)'
+        print -u2 'y: install yazi (brew install yazi)'
         return 1
     fi
 
@@ -109,10 +109,10 @@ hello() {
     print -P '%F{cyan}╭──────────────────────────────────────────────╮%f'
     print -P '%F{cyan}│%f              %B⚡ QUICK COMMANDS%b               %F{cyan}│%f'
     print -P '%F{cyan}├──────────────────────────────────────────────┤%f'
-    print -P '%F{cyan}│%f  %F{green}y%f          - Файловый менеджер Yazi          %F{cyan}│%f'
-    print -P '%F{cyan}│%f  %F{green}z <name>%f   - Быстрый переход в папку         %F{cyan}│%f'
-    print -P '%F{cyan}│%f  %F{green}gtheme%f     - Смена темы терминала            %F{cyan}│%f'
-    print -P '%F{cyan}│%f  %F{green}g-shaders%f  - Установка шейдера из GitHub     %F{cyan}│%f'
+    print -P '%F{cyan}│%f  %F{green}y%f          - Open the Yazi file manager      %F{cyan}│%f'
+    print -P '%F{cyan}│%f  %F{green}z <name>%f   - Jump to a directory             %F{cyan}│%f'
+    print -P '%F{cyan}│%f  %F{green}gtheme%f     - Pick a Ghostty theme            %F{cyan}│%f'
+    print -P '%F{cyan}│%f  %F{green}g-shaders%f  - Install a shader from GitHub    %F{cyan}│%f'
     print -P '%F{cyan}╰──────────────────────────────────────────────╯%f'
 }
 

@@ -2,7 +2,7 @@
 set -eu
 
 if [[ $# -ne 0 ]]; then
-    print -u2 "Использование: $0"
+    print -u2 "Usage: $0"
     exit 2
 fi
 
@@ -16,7 +16,7 @@ install_file() {
     local target="$HOME/$relative"
 
     if [[ -d "$target" ]]; then
-        print -u2 -r -- "Ожидался файл, но найден каталог: $target"
+        print -u2 -r -- "Expected a file, found a directory: $target"
         return 1
     fi
     if [[ ! -L "$target" && -f "$target" ]] && cmp -s "$source" "$target"; then
@@ -29,7 +29,7 @@ install_file() {
         if [[ -z "$backup" ]]; then
             mkdir -p -- "$backup_root"
             backup=$(mktemp -d "$backup_root/macos.XXXXXXXX")
-            print -r -- "Резервная копия: $backup"
+            print -r -- "Backup: $backup"
         fi
         local saved="$backup/$relative"
         mkdir -p -- "${saved:h}"
@@ -38,7 +38,7 @@ install_file() {
 
     mkdir -p -- "${target:h}"
     /usr/bin/install -S -m "$mode" -- "$source" "$target"
-    print -r -- "Установлено: $relative"
+    print -r -- "Installed: $relative"
 }
 
 for source in "$bundle"/ghostty/**/*(.); do
@@ -51,4 +51,4 @@ done
 install_file "$bundle/zsh/starship.toml" '.config/starship.toml'
 install_file "$bundle/bin/g-shaders" '.local/bin/g-shaders' 755
 
-print 'Готово. Открой новое окно zsh и перезагрузи конфигурацию Ghostty.'
+print 'Done. Reload the Ghostty configuration and open a new shell.'

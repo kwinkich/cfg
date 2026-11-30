@@ -24,17 +24,17 @@ def github_source(link):
         or any(part in {"", ".", ".."} for part in parts)
         or any(ord(char) < 32 or ord(char) == 127 for part in parts for char in part)
     ):
-        raise ValueError("Нужна HTTPS-ссылка на репозиторий GitHub или его .glsl-файл.")
+        raise ValueError("Expected an HTTPS link to a GitHub repository or a .glsl file.")
 
     owner, repo = (part.lower() for part in parts[:2])
     repo = repo.removesuffix(".git")
     if repo in {"", ".", ".."}:
-        raise ValueError("Некорректное имя репозитория.")
+        raise ValueError("Invalid repository name.")
     if len(parts) == 2:
         return owner, repo, []
     if len(parts) >= 5 and parts[2] == "blob" and parts[-1].lower().endswith(".glsl"):
         return owner, repo, parts[3:]
-    raise ValueError("Используй ссылку на репозиторий или GitHub-ссылку вида /blob/…/*.glsl.")
+    raise ValueError("Use a repository URL or a GitHub file URL like /blob/…/*.glsl.")
 
 
 def git(directory, *args):
@@ -46,7 +46,7 @@ def git(directory, *args):
         timeout=120,
     )
     if result.returncode:
-        raise ValueError(result.stderr.decode(errors="replace").strip() or "Ошибка Git.")
+        raise ValueError(result.stderr.decode(errors="replace").strip() or "Git failed.")
     return result.stdout
 
 
@@ -67,7 +67,7 @@ def resolve_blob(directory, remote, locator):
         for ref in (prefix, f"refs/heads/{prefix}", f"refs/tags/{prefix}"):
             if ref in refs:
                 return ref, "/".join(locator[len(prefix.split("/")):])
-    raise ValueError("Не удалось найти ветку или тег из ссылки.")
+    raise ValueError("Could not find the branch or tag in the URL.")
 
 
 def download_shader(owner, repo, locator):
@@ -101,14 +101,14 @@ def download_shader(owner, repo, locator):
                 shaders[path] = source
 
         if not shaders:
-            raise ValueError("Не найден .glsl-шейдер с функцией mainImage для Ghostty.")
+            raise ValueError("No Ghostty .glsl shader with a mainImage function was found.")
         if len(shaders) > 1:
             commit = git(directory, "rev-parse", revision).decode().strip()
             links = "\n".join(
                 f"  https://github.com/{owner}/{repo}/blob/{commit}/{quote(path, errors='surrogateescape')}"
                 for path in sorted(shaders)
             )
-            raise ValueError(f"В репозитории несколько шейдеров. Передай ссылку на нужный:\n{links}")
+            raise ValueError(f"This repository has multiple shaders. Pass one of these URLs:\n{links}")
         return next(iter(shaders.items()))
 
 
@@ -153,8 +153,8 @@ def install(config, relative_path, shader):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Установить и включить шейдер Ghostty с GitHub.")
-    parser.add_argument("link", help="HTTPS-ссылка на репозиторий или конкретный .glsl-файл")
+    parser = argparse.ArgumentParser(description="Install and enable a Ghostty shader from GitHub.")
+    parser.add_argument("link", help="HTTPS link to a repository or a specific .glsl file")
     args = parser.parse_args()
 
     try:
@@ -170,8 +170,8 @@ def main():
         print(f"g-shaders: {error}", file=sys.stderr)
         return 1
 
-    print(f"Шейдер включён: {relative_path}")
-    print("Перезапусти Ghostty или выбери Ghostty → Reload Configuration.")
+    print(f"Shader enabled: {relative_path}")
+    print("Restart Ghostty or choose Ghostty → Reload Configuration.")
     return 0
 
 
