@@ -83,22 +83,6 @@ fi
 
 # --- ФУНКЦИИ ---
 
-# Смена темы Alacritty (Адаптировано под Mac и Linux)
-atheme() {
-    local themes_dir="$HOME/.config/alacritty/themes/themes"
-    local config_file="$HOME/.config/alacritty/alacritty.toml"
-    local selected_theme=$(ls "$themes_dir" | fzf --preview "cat $themes_dir/{}")
-
-    if [ -n "$selected_theme" ]; then
-        if $IS_MAC; then
-            sed -i "" "s|import = \[\".*\"\]|import = \[\"$themes_dir/$selected_theme\"\]|" "$config_file"
-        else
-            sed -i "s|import = \[\".*\"\]|import = \[\"$themes_dir/$selected_theme\"\]|" "$config_file"
-        fi
-        echo "🎨 Применена тема: $selected_theme"
-    fi
-}
-
 # Yazi с автопереходом
 function y() {
     local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
@@ -127,5 +111,4 @@ echo -e "\e[1;36m├────────────────────
 echo -e "\e[1;36m│\e[0m  📂 \e[1;33mz [name]\e[0m   \e[0;90m->\e[0m Быстрый переход по папкам            \e[1;36m│\e[0m"
 echo -e "\e[1;36m│\e[0m  📦 \e[1;33mupdate\e[0m     \e[0;90m->\e[0m Полное обновление системы            \e[1;36m│\e[0m"
 echo -e "\e[1;36m│\e[0m  📂 \e[1;33my\e[0m          \e[0;90m->\e[0m Менеджер Yazi (с авто-CD)            \e[1;36m│\e[0m"
-echo -e "\e[1;36m│\e[0m  🎨 \e[1;33matheme\e[0m     \e[0;90m->\e[0m Смена темы терминала                 \e[1;36m│\e[0m"
 echo -e "\e[1;36m╰──────────────────────────────────────────────────────────╯\e[0m"

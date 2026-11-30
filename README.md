@@ -128,6 +128,6 @@ Open a new shell or reload Ghostty after restoring settings.
 - [`macos/ghostty/`](macos/ghostty/) — Ghostty config and GLSL shaders. See [shader sources and license notices](macos/ghostty/shaders/THIRD_PARTY_NOTICES.md); licenses vary by shader.
 - [`macos/zsh/`](macos/zsh/) — zsh and Starship config.
 - [`macos/bin/g-shaders`](macos/bin/g-shaders) — shader installer.
-- The Alacritty and zsh files in the repository root are legacy configs and are not used by `macos/install.sh`.
+- The zsh files in the repository root are legacy configs; `macos/install.sh` uses only the files under `macos/`.
 
 Bug reports and pull requests are welcome. For setup issues, include your macOS version, `ghostty +version`, and the step that failed in a [GitHub issue](https://github.com/kwinkich/cfg/issues).

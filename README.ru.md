@@ -124,6 +124,6 @@ cp -pP "$backup/.zshrc" "$HOME/.zshrc"                 # если .zshrc был�
 - [`macos/ghostty/`](macos/ghostty/) — конфиги и коллекция GLSL, включая варианты фосфора в `shaders/effects/phosphors/`. Источники и лицензии собраны в [THIRD_PARTY_NOTICES.md](macos/ghostty/shaders/THIRD_PARTY_NOTICES.md).
 - [`macos/zsh/`](macos/zsh/) — конфиги zsh и Starship.
 - [`macos/bin/g-shaders`](macos/bin/g-shaders) — установщик шейдеров.
-- Старые конфиги Alacritty и zsh в корне оставлены для прежних установок. Установщик macOS использует только файлы из `macos/`.
+- Конфиги zsh в корне оставлены для прежних установок. Установщик macOS использует только файлы из `macos/`.
 
 Нашёл ошибку или хочешь предложить улучшение? Открой [issue](https://github.com/kwinkich/cfg/issues) или pull request. Для проблем с установкой укажи версию macOS, вывод `ghostty +version` и шаг, на котором возникла ошибка.
